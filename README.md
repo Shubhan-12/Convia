@@ -1,160 +1,152 @@
-# Convia
 
-Share files from your Android phone to any device on the same Wi-Fi network or hotspot. The other person opens a link in a browser. They don't need an app or an account, and nothing is uploaded anywhere.
 
-No ads, no tracking, no account.
+# CONVIA
 
----
+**A local-network file sharing application for Android with browser-based receiving.**
 
-## Screenshots
+CONVIA makes it possible to transfer files between devices without installing the application on the receiving device.
 
-| Configure | Server Running | QR Code | Files |
-| --- | --- | --- | --- |
-| [![](docs/screenshots/1.convia_app_configure_screen.jpeg)](docs/screenshots/1.convia_app_configure_screen.jpeg) | [![](docs/screenshots/2.convia_app_start_server.jpeg)](docs/screenshots/2.convia_app_start_server.jpeg) | [![](docs/screenshots/3.convia_app_share_qr.jpeg)](docs/screenshots/3.convia_app_share_qr.jpeg) | [![](docs/screenshots/4.convia_app_files_screen.jpeg)](docs/screenshots/4.convia_app_files_screen.jpeg) |
+Scan a QR code, verify the session PIN, and access the shared files through a browser.
 
-| Web Portal Main | Web Portal Directory | Image Preview | Video Player Stream |
-| --- | --- | --- | --- |
-| [![](docs/screenshots/5.convia_web.png)](docs/screenshots/5.convia_web.png) | [![](docs/screenshots/6.convia_web_all_files.png)](docs/screenshots/6.convia_web_all_files.png) | [![](docs/screenshots/7.convia_web_image_stream.png)](docs/screenshots/7.convia_web_image_stream.png) | [![](docs/screenshots/8.convia_web_video_stream.png)](docs/screenshots/8.convia_web_video_stream.png) |
+## Features
 
-| Stream Setup (VLC) | Live VLC Network Playback |
-| --- | --- |
-| [![](docs/screenshots/9.convia_vlc_network_stream.png)](docs/screenshots/9.convia_vlc_network_stream.png) | [![](docs/screenshots/10.convia_vlc_network_stream2.png)](docs/screenshots/10.convia_vlc_network_stream2.png) |
+- **QR Code Connection:** Generate a session QR code for easy device pairing.
+- **Browser-Based Receiving:** Receive files through a web browser without installing CONVIA on the second device.
+- **Secure Sessions:** Session tokens, PIN verification, rate limiting and session expiration.
+- **File Sharing:** Share files over a local network.
+- **Quick Share:** Share text and clipboard content.
+- **Transfer Management:** Monitor and manage active transfer sessions.
+- **File Streaming:** Supports HTTP Range requests for efficient file transfers.
+- **Session Controls:** Manually terminate sessions when finished.
 
----
+## How It Works
 
-## How it works
+1. Open CONVIA on the sending Android device.
+2. Start a file-sharing session.
+3. CONVIA starts a local Ktor server and generates a QR code.
+4. The receiving device scans the QR code.
+5. The browser opens the session interface.
+6. Enter the session PIN to verify access.
+7. Browse and receive the shared files.
 
-You pick files in the app and tap **Start Server**. The app shows a link and a QR code. Open the link in any browser on the same network and you get a page where you can view, stream or download the files.
+Both devices should be connected to the same local network or mobile hotspot. Network isolation settings may prevent devices from communicating.
 
-The phone is the server. Files are read from where they already are on the phone and sent straight to the other device. Nothing is copied, and nothing goes through the internet.
+## Technology Stack
 
----
+| Component | Technology |
+|---|---|
+| Language | Kotlin |
+| UI | Jetpack Compose |
+| Design | Material 3 |
+| Networking | Ktor |
+| Backend | Embedded Android server |
+| Browser Interface | HTML, CSS, JavaScript |
+| Architecture | Android client + browser receiver |
+| Build System | Gradle |
 
-## Install
+## Architecture
 
-Download the APK from the [Releases](https://github.com/shubhan/convia/releases) page. It needs Android 10 or newer on the phone that shares the files. The device that opens the link can be anything with a browser.
-
----
-
-## Streaming and downloads
-
-**In the browser.** Videos and audio play in the page if your browser supports the format. Browsers can't play every format, and MKV and HEVC are common problems. If a file won't play, use **Copy link** and open the link in a media player instead.
-
-**In a media player.** The server supports HTTP range requests, so any player that can open a network stream can play a file directly from the phone, with seeking. VLC, MX Player, mpv and IINA all work this way. The URL looks like this:
-
+```text
+       ANDROID DEVICE A
+       (CONVIA Sender)
+              |
+       Start Transfer Session
+              |
+       Embedded Ktor Server
+              |
+       Generate Session QR
+              |
+         Local Network
+              |
+       Scan QR Code
+              |
+       ANDROID DEVICE B
+        (Web Browser)
+              |
+       PIN Verification
+              |
+       Browse Shared Files
+              |
+       Receive Files
 ```
-http://<your-ip>:<port>/share/<session-id>/file/<file-id>
-```
-
-You can copy it from the three-dot menu on a file in the app, or from the **Copy link** button in the web portal.
-
-**Seeking.** Range requests mean that jumping to any point in a file does not read the file from the start. This was tested with a 2 GB+ 1080p movie over Wi-Fi with no noticeable delay.
-
-**Downloads.** A download is handed to the browser's own download manager, so the file goes straight to disk and the page doesn't hold it in memory. Browsers can usually resume an interrupted download.
-
----
-
-## Web portal
-
-The receiver gets a file browser in the browser tab.
-
-- Grid and list view
-- Filter by type: images, video, audio, PDF, other
-- Search by file name
-- Thumbnails for images and video
-- Preview in the page: images, video, audio and PDF
-- Arrow keys move between files
-- Select several files and download them together
-- Copy link on each file
-
-The whole portal is one HTML file inside the APK. It makes no requests to outside servers.
-
----
-
-## Wi-Fi and hotspot
-
-Convia lists the Wi-Fi and hotspot addresses separately. This matters because a common case is sharing with the person next to you by turning on your hotspot.
-
-It reads the network interface names (`ap*`, `swlan*`, `softap*` for hotspot, `wlan*` for Wi-Fi) and shows what is available. If both are up, you choose which one to use. Phone makers don't all name interfaces the same way. If your hotspot address doesn't show up, please open an issue and include the output of `ip addr`.
-
----
-
-## Running in the background
-
-The server runs in a foreground service with a notification and a Stop button. A wake lock and a Wi-Fi lock are held while it runs, so it keeps working when the screen turns off.
-
-- If the Wi-Fi or hotspot address disappears, Convia stops sharing and shows a notification. Your file list stays.
-- Android 15 and newer limit this kind of background service to about 6 hours. When that happens, Convia stops cleanly and shows a notification. Tap it to resume with the same port and the same link.
-
----
-
-## How the server works
-
-- Ktor CIO HTTP server inside a foreground service. CIO is non-blocking, so several receivers can download different files at the same time.
-- Files are served through Android's ContentResolver from their original location. Range requests jump to the right offset in the file instead of reading from the start.
-- Each session gets a random 16-character ID (64 random bits) that is part of every URL.
-- Thumbnails are made on demand and cached: an LRU memory cache backed by a disk cache with a 50 MB limit and automatic pruning. At most 3 thumbnails are generated at the same time.
-
----
 
 ## Security
 
-Convia is built for a local network, and its security model follows from that.
+CONVIA implements multiple security measures:
 
-- **HTTP, not HTTPS.** A self-signed certificate would show a browser warning that most people can't get past, which defeats the point of sharing without setup. Use trusted networks.
-- **No login.** Anyone on the network who has the link can open the files until you stop the server. The 16-character session ID stops people from guessing links. It is not authentication.
-- **Read-only.** Receivers can only download. There is no upload endpoint.
-- **Nothing leaves the phone.** No telemetry, analytics, crash reporting or ads.
+- 256-bit session token generation.
+- PIN-based session verification.
+- Rate limiting for verification attempts.
+- Session expiration and manual termination.
+- File access validation and path traversal protection.
+- Automated security tests.
 
-The full threat model is in [THREAT_MODEL.md](THREAT_MODEL.md). The privacy policy is in [PRIVACY.md](PRIVACY.md).
+**Network note:** Transfers currently use local HTTP. The application is intended for trusted local networks. It does not provide end-to-end encryption, so sensitive transfers should use a suitably secured network.
+
+## Getting Started
+
+### Requirements
+
+- Android Studio
+- Android SDK
+- JDK compatible with the project's Gradle configuration
+- Android device or emulator
+
+### Installation
+
+1. Clone the repository:
+
+```bash
+git clone https://github.com/Shubhan-12/Convia.git
+```
+
+2. Open the project in Android Studio.
+
+3. Allow Gradle to sync dependencies.
+
+4. Connect an Android device or start an emulator.
+
+5. Build and run the application.
+
+### Generate Release AAB
+
+On Windows:
+
+```powershell
+.\gradlew.bat clean
+.\gradlew.bat bundleRelease
+```
+
+The generated bundle is normally located at:
+
+```text
+app/build/outputs/bundle/release/app-release.aab
+```
+
+## Project Structure
+
+```text
+Convia/
+├── app/
+│   └── src/
+│       └── main/
+│           ├── java/
+│           ├── res/
+│           └── assets/
+├── docs/
+├── gradle/
+├── build.gradle.kts
+├── settings.gradle.kts
+└── README.md
+```
+
+## Project Goal
+
+CONVIA explores a practical approach to cross-device file sharing using Android, local networking, QR-based pairing and a browser-based receiver.
+
+The goal is to make file transfers simple while maintaining control over sessions and access.
 
 ---
 
-## Tech stack
+**Developed by Shubhan Sriram**
 
-- Kotlin, Jetpack Compose, Material 3 (light and dark theme)
-- Ktor CIO server with partial content and auto HEAD response
-- kotlinx.serialization for the file list sent to the portal
-- ZXing for QR codes
-- ContentResolver and DocumentFile for file access
-- Thumbnail pipeline written for this app: no Glide or Coil
-
----
-
-## Building
-
-```
-git clone https://github.com/shubhan/convia.git
-```
-
-Open the project in Android Studio. No API keys or other setup are needed to build and run.
-
-```
-Min SDK:    29  (Android 10)
-Target SDK: 36
-Language:   Kotlin
-```
-
-The OWASP dependency check is set up, but it needs an NVD API key in `local.properties` to run. The build works without it and skips the scan.
-
-```
-# local.properties (not committed)
-nvd.api.key=your_key_here
-```
-
----
-
-## Limitations
-
-- One direction only. The receiver can't upload to the phone.
-- Local network only, not over the internet.
-- The file list is kept in memory. Stopping the server keeps it, but closing the app or Android ending the app's process clears it.
-- Android sends, any browser receives. There is no iOS sender.
-- Browsers can't play every video format. Use Copy link and a media player for those.
-- On Android 15 and newer, Android's background time limit applies (see above).
-
----
-
-## License
-
-MIT
