@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>CONVIA — Secure Local File Transfer</title>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg: #11131B;
+            --on-bg: #E2E2EC;
+            --surface: #171A24;
+            --on-surface: #E2E2EC;
+            --surface-variant: #414554;
+            --on-surface-variant: #C3C6D4;
+            --primary: #A9B5FF;
+            --on-primary: #102364;
+            --primary-container: #293675;
+            --on-primary-container: #DCE1FF;
+            --secondary: #B9C9DC;
+            --tertiary: #E0A8F2;
+            --outline: #8F919E;
+            --outline-variant: #414554;
+            --error: #FFB4AB;
+            --error-container: #93000A;
+
+            --r-sm: 8px;
+            --r-md: 14px;
+            --r-lg: 20px;
+            --r-full: 9999px;
+
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.3);
+            --shadow-md: 0 8px 24px rgba(0,0,0,0.4);
+            --transition: 200ms cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @media (prefers-color-scheme: light) {
+            :root {
+                --bg: #F7F8FC;
+                --on-bg: #1B1D24;
+                --surface: #FFFFFF;
+                --on-surface: #1B1D24;
+                --surface-variant: #E3E5EF;
+                --on-surface-variant: #454957;
+                --primary: #4255C7;
+                --on-primary: #FFFFFF;
+                --primary-container: #DCE1FF;
+                --on-primary-container: #001453;
+                --secondary: #536477;
+                --tertiary: #9257A6;
+                --outline: #757886;
+                --outline-variant: #C5C7D4;
+                --error: #BA1A1A;
+                --error-container: #xFFFFDAD6;
+            }
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--on-bg);
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--outline-variant); border-radius: 3px; }
+
+        header.topbar {
+            position: sticky; top: 0; z-index: 100;
+            background-color: var(--surface);
+            border-bottom: 1px solid var(--outline-variant);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 16px 32px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .brand {
+            display: flex; align-items: center; gap: 14px;
+            text-decoration: none; color: inherit;
+        }
+
+        .brand-logo {
+            width: 42px; height: 42px; border-radius: var(--r-md);
+            background-color: var(--primary-container);
+            color: var(--primary);
+            display: flex; align-items: center; justify-content: center;
+            border: 1px solid rgba(169, 181, 255, 0.2);
+        }
+
+        .brand-logo svg { width: 22px; height: 22px; }
+
+        .brand-title {
+            font-family: Georgia, Cambria, "Times New Roman", serif;
+            font-size: 24px; font-weight: 700; letter-spacing: -0.5px;
+            color: var(--on-surface);
+        }
+
+        .brand-badge {
+            font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px;
+            padding: 4px 12px; border-radius: var(--r-full);
+            background-color: var(--primary-container); color: var(--primary);
+            display: inline-flex; align-items: center; gap: 6px;
+        }
+
+        .brand-badge::before {
+            content: ''; width: 6px; height: 6px; border-radius: 50%;
+            background-color: var(--primary);
+            box-shadow: 0 0 8px var(--primary);
+        }
+
+        .topbar-right {
+            display: flex; align-items: center; gap: 16px;
+        }
+
+        .nav-tabs {
+            display: flex; background-color: var(--bg);
+            border: 1px solid var(--outline-variant);
+            border-radius: var(--r-full); padding: 4px; gap: 4px;
+        }
+
+        .nav-tab {
+            padding: 10px 22px; border-radius: var(--r-full); border: none;
+            background: transparent; color: var(--on-surface-variant);
+            font-size: 13px; font-weight: 600; cursor: pointer; transition: all var(--transition);
+            min-height: 40px; display: inline-flex; align-items: center; justify-content: center;
+        }
+
+        .nav-tab.active {
+            background-color: var(--primary); color: var(--on-primary);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .container {
+            max-width: 1280px; margin: 0 auto; width: 100%; padding: 40px 32px;
+            flex: 1; display: flex; flex-direction: column; gap: 32px;
+        }
+
+        .hero-section {
+            display: flex; flex-direction: column; gap: 8px;
+            border-bottom: 1px solid var(--outline-variant); padding-bottom: 24px;
+        }
+
+        .page-title {
+            font-family: Georgia, Cambria, serif;
+            font-size: 32px; font-weight: 700; letter-spacing: -0.5px;
+            color: var(--on-surface);
+        }
+
+        .page-subtitle {
+            font-size: 14px; color: var(--on-surface-variant);
+        }
+
+        .controls-bar {
+            display: flex; align-items: center; justify-content: space-between; gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .filter-pills {
+            display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px;
+        }
+
+        .pill {
+            padding: 10px 18px; border-radius: var(--r-full); border: 1px solid var(--outline-variant);
+            background-color: var(--surface); color: var(--on-surface-variant);
+            font-size: 13px; font-weight: 500; cursor: pointer; transition: all var(--transition);
+            white-space: nowrap; display: flex; align-items: center; gap: 6px; min-height: 44px;
+        }
+
+        .pill:hover { background-color: var(--surface-variant); color: var(--on-surface); }
+        .pill.active {
+            background-color: var(--primary-container); color: var(--primary);
+            border-color: var(--primary); font-weight: 600;
+        }
+
+        .search-and-view {
+            display: flex; align-items: center; gap: 12px; margin-left: auto;
+        }
+
+        .search-box {
+            position: relative; display: flex; align-items: center; width: 260px;
+        }
+
+        .search-box svg {
+            position: absolute; left: 14px; width: 16px; height: 16px; color: var(--outline);
+            pointer-events: none;
+        }
+
+        .search-input {
+            width: 100%; height: 44px; padding: 0 16px 0 40px;
+            background-color: var(--surface); border: 1px solid var(--outline-variant);
+            border-radius: var(--r-full); font-size: 13px; color: var(--on-surface);
+            outline: none; transition: all var(--transition);
+        }
+
+        .search-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(169, 181, 255, 0.15);
+        }
+
+        .view-toggle {
+            display: flex; background-color: var(--surface);
+            border: 1px solid var(--outline-variant);
+            border-radius: var(--r-full); padding: 4px; gap: 2px;
+        }
+
+        .view-btn {
+            width: 40px; height: 40px; border-radius: 50%; border: none;
+            background: transparent; color: var(--on-surface-variant);
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: all var(--transition);
+        }
+
+        .view-btn.active {
+            background-color: var(--primary-container); color: var(--primary);
+        }
+
+        .selection-bar {
+            display: none; align-items: center; justify-content: space-between;
+            background-color: var(--surface); border: 1px solid var(--primary);
+            border-radius: var(--r-lg); padding: 16px 24px;
+            box-shadow: var(--shadow-md); animation: fadeIn 200ms ease;
+        }
+        .selection-bar.visible { display: flex; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+
+        .file-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 24px;
+        }
+
+        .file-card {
+            background-color: var(--surface); border: 1px solid var(--outline-variant);
+            border-radius: var(--r-lg); overflow: hidden; cursor: pointer;
+            transition: all var(--transition); position: relative;
+            box-shadow: var(--shadow-sm); display: flex; flex-direction: column;
+        }
+        .file-card:hover {
+            border-color: var(--primary);
+            box-shadow: var(--shadow-md);
+            transform: translateY(-3px);
+        }
+        .file-card.selected {
+            border-color: var(--primary);
+            background-color: var(--primary-container);
+        }
+
+        .card-thumb {
+            height: 160px; background-color: var(--bg); display: flex; align-items: center;
+            justify-content: center; position: relative; overflow: hidden;
+            border-bottom: 1px solid var(--outline-variant);
+        }
+        .card-thumb img {
+            width: 100%; height: 100%; object-fit: cover; opacity: 0;
+            transition: opacity 250ms ease;
+        }
+        .card-thumb img.loaded { opacity: 1; }
+
+        .card-mime-badge {
+            width: 52px; height: 52px; border-radius: var(--r-md);
+            display: flex; align-items: center; justify-content: center;
+            border: 1px solid var(--outline-variant); background-color: var(--surface);
+        }
+
+        .card-checkbox {
+            position: absolute; top: 12px; left: 12px; z-index: 10;
+            width: 24px; height: 24px; border-radius: 50%;
+            background-color: rgba(17, 19, 27, 0.7); border: 1.5px solid rgba(255,255,255,0.8);
+            display: flex; align-items: center; justify-content: center;
+            opacity: 0; transition: opacity var(--transition); color: #fff;
+        }
+        .file-card:hover .card-checkbox, .file-card.selected .card-checkbox { opacity: 1; }
+        .file-card.selected .card-checkbox {
+            background-color: var(--primary); border-color: var(--primary); color: var(--on-primary); opacity: 1;
+        }
+
+        .card-content { padding: 18px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+        .card-filename {
+            font-size: 14px; font-weight: 600; color: var(--on-surface);
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .card-footer-meta {
+            display: flex; align-items: center; justify-content: space-between;
+            font-size: 12px; color: var(--on-surface-variant); margin-top: auto;
+        }
+
+        .file-list { display: none; }
+        .file-list.visible { display: block; }
+        .file-grid.hidden { display: none; }
+
+        .list-header {
+            display: grid; grid-template-columns: 32px 40px 1fr 110px 140px 130px; gap: 16px;
+            padding: 12px 20px; border-bottom: 1px solid var(--outline-variant);
+            font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px;
+            color: var(--outline); font-family: Georgia, Cambria, serif;
+        }
+
+        .list-row {
+            display: grid; grid-template-columns: 32px 40px 1fr 110px 140px 130px; gap: 16px;
+            align-items: center; padding: 14px 20px; border-radius: var(--r-md);
+            cursor: pointer; transition: background var(--transition);
+            border: 1px solid transparent; margin-bottom: 6px;
+            background-color: var(--surface); box-shadow: var(--shadow-sm); min-height: 48px;
+        }
+        .list-row:hover { background-color: var(--surface-variant); border-color: var(--outline); }
+        .list-row.selected { background-color: var(--primary-container); border-color: var(--primary); }
+
+        .list-filename span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 14px; font-weight: 500; color: var(--on-surface); }
+        .list-meta { font-size: 13px; color: var(--on-surface-variant); }
+
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+            padding: 0 20px; height: 44px; border-radius: var(--r-full); border: none;
+            font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none;
+            transition: all var(--transition); white-space: nowrap; min-width: 44px;
+        }
+        .btn-primary { background-color: var(--primary); color: var(--on-primary); }
+        .btn-primary:hover { filter: brightness(1.1); transform: translateY(-1px); }
+        .btn-ghost { background: transparent; color: var(--on-surface-variant); border: 1px solid var(--outline-variant); }
+        .btn-ghost:hover { background-color: var(--surface-variant); color: var(--on-surface); border-color: var(--outline); }
+
+        .quickshare-container {
+            max-width: 820px; margin: 20px auto; width: 100%; display: none;
+            animation: fadeIn 200ms ease;
+        }
+        .quickshare-container.visible { display: block; }
+
+        .qs-card {
+            background-color: var(--surface); border: 1px solid var(--outline-variant);
+            border-radius: var(--r-lg); padding: 32px; box-shadow: var(--shadow-md);
+            margin-bottom: 28px; display: flex; flex-direction: column; gap: 16px;
+        }
+        .qs-title { font-family: Georgia, Cambria, serif; font-size: 22px; font-weight: 700; color: var(--on-surface); }
+        .qs-desc { font-size: 13px; color: var(--on-surface-variant); line-height: 1.6; }
+        .qs-textarea {
+            width: 100%; border: 1px solid var(--outline-variant); border-radius: var(--r-md);
+            padding: 16px; background-color: var(--bg); color: var(--on-bg);
+            font-family: inherit; font-size: 14px; outline: none; resize: vertical;
+            min-height: 130px; transition: border-color var(--transition);
+        }
+        .qs-textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(169, 181, 255, 0.15); }
+        .qs-footer { display: flex; align-items: center; justify-content: space-between; }
+        .qs-counter { font-size: 12px; color: var(--outline); font-family: monospace; }
+
+        .message-feed { display: flex; flex-direction: column; gap: 14px; }
+        .message-item {
+            background-color: var(--surface); border: 1px solid var(--outline-variant);
+            border-radius: var(--r-md); padding: 20px; box-shadow: var(--shadow-sm);
+        }
+
+        .overlay {
+            position: fixed; inset: 0; z-index: 200;
+            background-color: rgba(17, 19, 27, 0.8); backdrop-filter: blur(10px);
+            display: none; align-items: center; justify-content: center; padding: 24px;
+        }
+        .overlay.visible { display: flex; }
+        .modal-card {
+            background-color: var(--surface); border: 1px solid var(--outline-variant);
+            border-radius: var(--r-lg); box-shadow: var(--shadow-md);
+            width: 100%; max-width: 920px; max-height: 90vh;
+            display: flex; flex-direction: column; overflow: hidden;
+            animation: modalIn 220ms cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes modalIn { from { opacity: 0; transform: scale(0.97) translateY(10px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+
+        .modal-header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 20px 28px; border-bottom: 1px solid var(--outline-variant);
+        }
+        .modal-title { font-family: Georgia, Cambria, serif; font-size: 18px; font-weight: 600; color: var(--on-surface); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .modal-body {
+            flex: 1; overflow: auto; display: flex; align-items: center; justify-content: center;
+            background-color: var(--bg); position: relative; padding: 24px;
+        }
+        .modal-body img { max-width: 100%; max-height: 70vh; object-fit: contain; }
+        .modal-body video { width: 100%; max-height: 70vh; background-color: #000; border-radius: var(--r-sm); }
+        .modal-body audio { width: 100%; max-width: 450px; margin: 60px auto; }
+        .modal-body iframe { width: 100%; height: 70vh; border: none; background: #fff; border-radius: var(--r-sm); }
+        .modal-footer {
+            padding: 16px 28px; border-top: 1px solid var(--outline-variant);
+            display: flex; align-items: center; justify-content: space-between;
+        }
+
+        .pin-wrapper {
+            position: fixed; inset: 0; z-index: 1000;
+            background-color: rgba(17, 19, 27, 0.92); backdrop-filter: blur(14px);
+            display: flex; align-items: center; justify-content: center; padding: 20px;
+        }
+        .pin-card {
+            background-color: var(--surface); border: 1px solid var(--outline-variant);
+            border-radius: 24px; padding: 44px; width: 100%; max-width: 440px;
+            box-shadow: var(--shadow-md); text-align: center;
+        }
+        .pin-input {
+            width: 200px; height: 60px; text-align: center; font-size: 30px; font-family: monospace;
+            letter-spacing: 12px; border: 1px solid var(--outline-variant); border-radius: var(--r-md);
+            background-color: var(--bg); color: var(--on-bg); outline: none; margin: 24px auto;
+            display: block; transition: all var(--transition);
+        }
+        .pin-input:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(169, 181, 255, 0.15); }
+
+        .state-container {
+            padding: 100px 20px; text-align: center; color: var(--on-surface-variant); grid-column: 1 / -1;
+        }
+        .spinner {
+            width: 36px; height: 36px; border: 3px solid var(--outline-variant); border-top-color: var(--primary);
+            border-radius: 50%; animation: spin 600ms linear infinite; margin: 0 auto 16px auto;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .toast-container {
+            position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%); z-index: 2000;
+            display: flex; flex-direction: column; gap: 8px; pointer-events: none; align-items: center;
+        }
+        .toast {
+            background-color: var(--surface); color: var(--on-surface); border: 1px solid var(--outline-variant);
+            padding: 12px 24px; border-radius: var(--r-full); font-size: 13px; font-weight: 500;
+            box-shadow: var(--shadow-md); pointer-events: auto; animation: toastIn 180ms ease, toastOut 180ms ease 2.8s forwards;
+        }
+        @keyframes toastIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes toastOut { to { opacity: 0; transform: translateY(4px); } }
+
+        @media (max-width: 768px) {
+            header.topbar { padding: 12px 16px; }
+            .container { padding: 24px 16px; }
+            .brand-title { display: none; }
+            .list-header, .list-row { grid-template-columns: 28px 36px 1fr 90px; gap: 10px; }
+            .list-header > *:nth-child(n+5), .list-row > *:nth-child(n+5) { display: none; }
+            .file-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 16px; }
+        }
+    </style>
+</head>
+<body>
+
+<header class="topbar">
+    <a class="brand" href="#">
+        <div class="brand-logo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8"/>
+                <polyline points="16 6 12 2 8 6"/>
+                <line x1="12" y1="2" x2="12" y2="15"/>
+            </svg>
+        </div>
+        <span class="brand-title">CONVIA</span>
+        <span class="brand-badge">Secure P2P</span>
+    </a>
+
+    <div class="topbar-right">
+        <div class="nav-tabs" id="navTabs">
+            <button class="nav-tab active" id="tabFiles" onclick="switchTab('files')">Files</button>
+            <button class="nav-tab" id="tabQuickShare" onclick="switchTab('quickshare')">Quick Share</button>
+        </div>
+    </div>
+</header>
+
+<div class="container" id="layoutFiles">
+    <div class="hero-section">
+        <h1 class="page-title" id="pageTitle">Shared Files</h1>
+        <p class="page-subtitle" id="pageSub">Connecting to secure local session…</p>
+    </div>
+
+    <div class="controls-bar">
+        <div class="filter-pills" id="filterPills">
+            <button class="pill active" onclick="setFilter('all',this)">All Files</button>
+            <button class="pill" onclick="setFilter('image',this)">Images</button>
+            <button class="pill" onclick="setFilter('video',this)">Videos</button>
+            <button class="pill" onclick="setFilter('audio',this)">Audio</button>
+            <button class="pill" onclick="setFilter('pdf',this)">PDF Documents</button>
+            <button class="pill" onclick="setFilter('other',this)">Other</button>
+        </div>
+
+        <div class="search-and-view">
+            <div class="search-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+                <input type="text" id="searchInput" class="search-input" placeholder="Search files..." autocomplete="off" spellcheck="false">
+            </div>
+
+            <div class="view-toggle">
+                <button class="view-btn active" id="gridBtn" title="Grid View" onclick="setView('grid')">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+                </button>
+                <button class="view-btn" id="listBtn" title="List View" onclick="setView('list')">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="3" cy="6" r="1" fill="currentColor"/><circle cx="3" cy="12" r="1" fill="currentColor"/><circle cx="3" cy="18" r="1" fill="currentColor"/></svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="selection-bar" id="selBar">
+        <span style="font-weight: 600; font-size: 14px;" id="selCount">0 items selected</span>
+        <div style="display: flex; gap: 10px;">
+            <button class="btn btn-ghost" style="height: 40px; padding: 0 16px; font-size: 13px;" onclick="clearSel()">Deselect All</button>
+            <button class="btn btn-primary" style="height: 40px; padding: 0 20px; font-size: 13px;" onclick="downloadSelected()">Download Selected</button>
+        </div>
+    </div>
+
+    <div class="file-grid" id="gridView">
+        <div class="state-container">
+            <div class="spinner"></div>
+            <div style="font-family: Georgia, serif; font-size: 18px; font-weight: 600; margin-bottom: 6px;">Loading File Registry</div>
+            <div style="font-size: 13px; color: var(--on-surface-variant);">Establishing secure local channel…</div>
+        </div>
+    </div>
+
+    <div class="file-list" id="listView">
+        <div class="list-header">
+            <div></div><div></div>
+            <div>Filename</div>
+            <div>Size</div>
+            <div>Date Modified</div>
+            <div></div>
+        </div>
+        <div id="listBody"></div>
+    </div>
+</div>
+
+<div class="quickshare-container" id="quickShareSection">
+    <div class="qs-card">
+        <h2 class="qs-title">Quick Share Ledger</h2>
+        <p class="qs-desc">Exchange text snippets, URLs, or notes instantly between your Android device and browser over your local network.</p>
+        <textarea id="qsInput" class="qs-textarea" placeholder="Type or paste text, notes, or links here..."></textarea>
+        <div class="qs-footer">
+            <span class="qs-counter" id="qsCount">0 chars</span>
+            <button class="btn btn-primary" onclick="sendTextToAndroid()">Send to Android</button>
+        </div>
+    </div>
+    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
+        <h3 style="font-family: Georgia, serif; font-size: 18px; font-weight: 600;">Shared Messages History</h3>
+        <button class="btn btn-ghost" style="height: 36px; padding: 0 16px; font-size: 12px;" onclick="clearSharedText()">Clear History</button>
+    </div>
+    <div class="message-feed" id="qsList">
+        <div class="state-container" style="padding: 40px 0;">
+            <div style="font-size: 13px; color: var(--on-surface-variant);">No messages shared in this session yet.</div>
+        </div>
+    </div>
+</div>
+
+<div class="overlay" id="overlay" onclick="ovClose(event)">
+    <div class="modal-card" onclick="event.stopPropagation()">
+        <div class="modal-header">
+            <span class="modal-title" id="ovTitle">Preview</span>
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <button class="btn btn-primary" id="ovDl" style="height: 40px; padding: 0 20px; font-size: 13px;">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    Download
+                </button>
+                <button class="btn btn-ghost" onclick="ovClose()" style="width: 40px; height: 40px; padding: 0; border-radius: 50%;">×</button>
+            </div>
+        </div>
+        <div class="modal-body" id="ovBody"></div>
+        <div class="modal-footer">
+            <span style="font-size: 12px; color: var(--on-surface-variant);" id="ovMeta">Secure Local Stream</span>
+        </div>
+    </div>
+</div>
+
+<div class="pin-wrapper" id="pinModal" style="display: none;">
+    <div class="pin-card">
+        <div class="brand-logo" style="margin: 0 auto 16px auto; width: 56px; height: 56px;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:28px; height:28px;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+        </div>
+        <h2 style="font-family: Georgia, serif; font-size: 24px; font-weight: 700; margin-bottom: 8px;">CONVIA PIN Protection</h2>
+        <p style="font-size: 13px; color: var(--on-surface-variant); margin-bottom: 24px; line-height: 1.6;">Please enter the 4-digit transfer PIN displayed on your Android device to establish a secure connection.</p>
+        <input type="text" id="pinInput" class="pin-input" maxlength="4" placeholder="••••" autocomplete="off">
+        <div id="pinError" style="color: var(--error); font-size: 12px; margin-bottom: 20px; min-height: 16px;"></div>
+        <button class="btn btn-primary" onclick="submitPin()" style="width: 100%; height: 46px; font-size: 14px;">Verify & Access</button>
+    </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+    'use strict';
+
+    const SESSION_BASE = window.location.pathname.split('/').slice(0, 3).join('/');
+    const API_FILES  = `${SESSION_BASE}/api/files`;
+
+    const previewUrl = id => {
+        const token = sessionStorage.getItem('convia_token');
+        return `${SESSION_BASE}/preview/${id}` + (token ? `?token=${encodeURIComponent(token)}` : '');
+    };
+
+    const fileUrl = (id, download) => {
+        const token = sessionStorage.getItem('convia_token');
+        let url = `${SESSION_BASE}/file/${id}?`;
+        if (download) url += 'download=1&';
+        if (token) url += `token=${encodeURIComponent(token)}`;
+        return url;
+    };
+
+    let allFiles = [];
+    let filtered = [];
+    let selected = new Set();
+    let currentView = 'grid';
+    let currentFilter = 'all';
+    let currentQuery = '';
+    let currentTab = 'files';
+
+    function toast(msg) {
+        const container = document.getElementById('toastContainer');
+        if (!container) return;
+        const el = document.createElement('div');
+        el.className = 'toast';
+        el.textContent = msg;
+        container.appendChild(el);
+        setTimeout(() => el.remove(), 3000);
+    }
+
+    function switchTab(tab) {
+        currentTab = tab;
+        const layoutFiles = document.getElementById('layoutFiles');
+        const qsSection = document.getElementById('quickShareSection');
+        const tabFiles = document.getElementById('tabFiles');
+        const tabQuickShare = document.getElementById('tabQuickShare');
+
+        if (tab === 'files') {
+            if (layoutFiles) layoutFiles.style.display = 'flex';
+            if (qsSection) qsSection.style.display = 'none';
+            if (tabFiles) tabFiles.className = 'nav-tab active';
+            if (tabQuickShare) tabQuickShare.className = 'nav-tab';
+        } else {
+            if (layoutFiles) layoutFiles.style.display = 'none';
+            if (qsSection) qsSection.style.display = 'block';
+            if (tabQuickShare) tabQuickShare.className = 'nav-tab active';
+            if (tabFiles) tabFiles.className = 'nav-tab';
+            loadQuickShareText();
+        }
+    }
+
+    async function loadQuickShareText() {
+        try {
+            const token = sessionStorage.getItem('convia_token');
+            const headers = token ? { 'X-Session-Token': token } : {};
+            const res = await fetch(`${SESSION_BASE}/api/text`, { headers });
+            if (!res.ok) return;
+            const items = await res.json();
+            renderQuickShareList(items);
+        } catch (e) {
+            console.error('Failed to load Quick Share text:', e);
+        }
+    }
+
+    async function sendTextToAndroid() {
+        const textarea = document.getElementById('qsInput');
+        if (!textarea) return;
+        const text = textarea.value.trim();
+        if (!text) return;
+        try {
+            const token = sessionStorage.getItem('convia_token');
+            const res = await fetch(`${SESSION_BASE}/api/text`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    ...(token ? { 'X-Session-Token': token } : {})
+                },
+                body: JSON.stringify({ text, sender: 'browser' })
+            });
+            if (res.ok) {
+                textarea.value = '';
+                const countEl = document.getElementById('qsCount');
+                if (countEl) countEl.textContent = '0 chars';
+                toast('Text sent to Android');
+                loadQuickShareText();
+            } else {
+                toast('Failed to send text');
+            }
+        } catch (e) {
+            toast('Network error sending text');
+        }
+    }
+
+    async function clearSharedText() {
+        try {
+            const token = sessionStorage.getItem('convia_token');
+            await fetch(`${SESSION_BASE}/api/text`, {
+                method: 'DELETE',
+                headers: token ? { 'X-Session-Token': token } : {}
+            });
+            loadQuickShareText();
+            toast('Cleared message history');
+        } catch (e) {}
+    }
+
+    function renderQuickShareList(items) {
+        const listEl = document.getElementById('qsList');
+        if (!listEl) return;
+        if (!items || !items.length) {
+            listEl.innerHTML = `<div class="state-container" style="padding: 40px 0;"><div style="font-size: 13px; color: var(--on-surface-variant);">No messages shared in this session yet.</div></div>`;
+            return;
+        }
+        listEl.innerHTML = items.map(item => {
+            const isAndroid = item.sender === 'android';
+            const timeStr = new Date(item.timestamp).toLocaleTimeString();
+            const badgeBg = isAndroid ? 'var(--primary-container)' : 'rgba(224, 168, 242, 0.15)';
+            const badgeCol = isAndroid ? 'var(--primary)' : 'var(--tertiary)';
+            const textEsc = esc(item.text).replace(/\n/g, '<br>');
+            return `
+                <div class="message-item">
+                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                        <span style="background-color: ${badgeBg}; color: ${badgeCol}; font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: var(--r-full);">${isAndroid ? 'From Android' : 'From Browser'}</span>
+                        <span style="color: var(--outline); font-size: 11px; font-family: monospace;">${timeStr}</span>
+                        <button class="btn btn-ghost" onclick="copyTextToClipboard('${esc(item.text).replace(/'/g, "\\'")}')" style="margin-left: auto; height: 32px; padding: 0 14px; font-size: 12px;">Copy</button>
+                    </div>
+                    <div style="font-size: 13px; line-height: 1.6; color: var(--on-surface); word-break: break-word;">
+                        ${textEsc}
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function copyTextToClipboard(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(() => {
+                toast('Copied to clipboard');
+            }).catch(() => {
+                fallbackCopyText(text);
+            });
+        } else {
+            fallbackCopyText(text);
+        }
+    }
+
+    function fallbackCopyText(text) {
+        try {
+            const textArea = document.createElement("textarea");
+            textArea.value = text;
+            textArea.style.position = "fixed";
+            textArea.style.top = "0";
+            textArea.style.left = "0";
+            textArea.style.opacity = "0";
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            const successful = document.execCommand('copy');
+            document.body.removeChild(textArea);
+            if (successful) {
+                toast('Copied to clipboard');
+            } else {
+                toast('Failed to copy');
+            }
+        } catch (err) {
+            toast('Failed to copy');
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const qsInput = document.getElementById('qsInput');
+        if (qsInput) {
+            qsInput.addEventListener('input', e => {
+                const countEl = document.getElementById('qsCount');
+                if (countEl) countEl.textContent = `${e.target.value.length} chars`;
+            });
+        }
+    });
+
+    setInterval(() => {
+        if (currentTab === 'quickshare') {
+            loadQuickShareText();
+        }
+    }, 2000);
+
+    async function init() {
+        try {
+            const token = sessionStorage.getItem('convia_token');
+            const headers = token ? { 'X-Session-Token': token } : {};
+            const res = await fetch(API_FILES, { cache: 'no-store', headers });
+            if (res.status === 401) {
+                document.getElementById('pinModal').style.display = 'flex';
+                return;
+            }
+            if (res.status === 410) {
+                renderError('Transfer session has expired.');
+                return;
+            }
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            document.getElementById('pinModal').style.display = 'none';
+            allFiles = await res.json();
+            applyFilter();
+        } catch (e) {
+            renderError();
+        }
+    }
+
+    async function submitPin() {
+        const pin = document.getElementById('pinInput').value.trim();
+        const err = document.getElementById('pinError');
+        err.textContent = '';
+        if (!pin || pin.length !== 4) {
+            err.textContent = 'Please enter a valid 4-digit PIN.';
+            return;
+        }
+
+        const url = `${SESSION_BASE}/api/verify-pin?pin=${encodeURIComponent(pin)}`;
+        try {
+            const res = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                body: JSON.stringify({ pin: pin })
+            });
+
+            let data = {};
+            try { data = await res.json(); } catch (jsonErr) {}
+
+            if (res.ok && data.success && data.token) {
+                sessionStorage.setItem('convia_token', data.token);
+                document.getElementById('pinModal').style.display = 'none';
+                init();
+            } else if (res.status === 401) {
+                err.textContent = data.error || 'Incorrect PIN. Please check your phone.';
+            } else if (res.status === 429) {
+                err.textContent = data.error || 'Too many attempts. Please wait 1 minute.';
+            } else if (res.status === 410) {
+                err.textContent = data.error || 'Sharing session has expired.';
+            } else {
+                err.textContent = data.error || `Server error (HTTP ${res.status}).`;
+            }
+        } catch (e) {
+            err.textContent = `Network error: ${e.message || 'Unable to connect'}`;
+        }
+    }
+
+    function renderError(customMsg) {
+        document.getElementById('gridView').innerHTML = `
+            <div class="state-container">
+                <div style="font-family: Georgia, serif; font-size: 18px; font-weight: 600; margin-bottom: 6px;">${esc(customMsg || 'Could not reach CONVIA server')}</div>
+                <div style="font-size: 13px; color: var(--on-surface-variant);">Make sure the CONVIA sharing session is active, then reload.</div>
+            </div>`;
+        document.getElementById('pageSub').textContent = '';
+    }
+
+    function applyFilter() {
+        const q = currentQuery.toLowerCase();
+        filtered = allFiles.filter(f => {
+            const typeOk = currentFilter === 'all' || mimeGroup(f.mimeType) === currentFilter;
+            const searchOk = !q || f.name.toLowerCase().includes(q);
+            return typeOk && searchOk;
+        });
+
+        const titles = { all:'All Files', image:'Images', video:'Videos', audio:'Audio', pdf:'PDF Documents', other:'Other Files' };
+        document.getElementById('pageTitle').textContent = titles[currentFilter] || 'Files';
+        document.getElementById('pageSub').textContent =
+            filtered.length ? `${filtered.length} item${filtered.length !== 1 ? 's' : ''}` : 'No files found';
+
+        clearSel(false);
+        renderGrid();
+        renderList();
+    }
+
+    function setFilter(type, btn) {
+        currentFilter = type;
+        document.querySelectorAll('.pill').forEach(b => b.classList.remove('active'));
+        if (btn) btn.classList.add('active');
+        applyFilter();
+    }
+
+    document.getElementById('searchInput').addEventListener('input', e => {
+        currentQuery = e.target.value;
+        applyFilter();
+    });
+
+    function renderGrid() {
+        const el = document.getElementById('gridView');
+        if (!filtered.length) {
+            el.innerHTML = `
+                <div class="state-container">
+                    <div style="font-family: Georgia, serif; font-size: 18px; font-weight: 600; margin-bottom: 6px;">No items match criteria</div>
+                    <div style="font-size: 13px; color: var(--on-surface-variant);">Try modifying your search query or category filters.</div>
+                </div>`;
+            return;
+        }
+
+        el.innerHTML = filtered.map((f, i) => {
+            const g = mimeGroup(f.mimeType);
+            const hasImg = g === 'image' || g === 'video';
+            const canPreview = g === 'video' || g === 'image' || g === 'audio' || g === 'pdf';
+            const chk = selected.has(f.id);
+            return `
+            <div class="file-card${chk ? ' selected' : ''}" data-id="${f.id}" onclick="cardClick(event,${i})">
+                <div class="card-checkbox">${chk ? checkSvg() : ''}</div>
+                <div class="card-thumb" ${canPreview ? `onclick="event.stopPropagation(); openPreview('${f.id}')"` : ''}>
+                    ${hasImg ? `<img src="${previewUrl(f.id)}" alt="${esc(f.name)}" loading="lazy" onload="this.classList.add('loaded')" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">` : ''}
+                    <div class="card-mime-badge" style="${hasImg ? 'display:none' : 'display:flex'};">
+                        ${mimeIconSvg(f.mimeType, 24)}
+                    </div>
+                </div>
+                <div class="card-content">
+                    <div class="card-filename" title="${esc(f.name)}">${esc(f.name)}</div>
+                    <div class="card-footer-meta">
+                        <span>${fmtSize(f.size)}</span>
+                        ${canPreview ? `<button class="btn btn-ghost" style="height: 28px; padding: 0 12px; font-size: 11px;" onclick="event.stopPropagation(); openPreview('${f.id}')">Preview</button>` : ''}
+                    </div>
+                </div>
+            </div>`;
+        }).join('');
+    }
+
+    function renderList() {
+        const el = document.getElementById('listBody');
+        if (!filtered.length) {
+            el.innerHTML = `<div class="state-container"><div style="font-size: 13px; color: var(--on-surface-variant);">No files match criteria.</div></div>`;
+            return;
+        }
+        el.innerHTML = filtered.map((f, i) => {
+            const chk = selected.has(f.id);
+            const g = mimeGroup(f.mimeType);
+            const canPreview = g === 'video' || g === 'image' || g === 'audio' || g === 'pdf';
+            return `
+            <div class="list-row${chk ? ' selected' : ''}" data-id="${f.id}" onclick="cardClick(event,${i})">
+                <div style="display:flex; align-items:center; justify-content:center;">
+                    <div style="width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--outline); display: flex; align-items: center; justify-content: center; color: var(--on-surface);">` + (chk ? checkSvg(9) : '') + `</div>
+                </div>
+                <div class="card-mime-badge" style="width: 38px; height: 38px; border-radius: var(--r-sm);">
+                    ${mimeIconSvg(f.mimeType, 18)}
+                </div>
+                <div class="list-filename">
+                    <span title="${esc(f.name)}">${esc(f.name)}</span>
+                </div>
+                <div class="list-meta">${fmtSize(f.size)}</div>
+                <div class="list-meta">${fmtDate(f.lastModified)}</div>
+                <div style="text-align: right; display: flex; gap: 8px; justify-content: flex-end;">
+                    ${canPreview ? `<button class="btn btn-ghost" style="height: 32px; padding: 0 14px; font-size: 12px;" onclick="event.stopPropagation(); openPreview('${f.id}')">Preview</button>` : ''}
+                    <button class="btn btn-ghost" style="height: 32px; padding: 0 14px; font-size: 12px;" onclick="event.stopPropagation(); singleDl('${f.id}')">Download</button>
+                </div>
+            </div>`;
+        }).join('');
+    }
+
+    function setView(view) {
+        currentView = view;
+        const isGrid = view === 'grid';
+        document.getElementById('gridBtn').classList.toggle('active', isGrid);
+        document.getElementById('listBtn').classList.toggle('active', !isGrid);
+        document.getElementById('gridView').classList.toggle('hidden', !isGrid);
+        document.getElementById('listView').classList.toggle('visible', !isGrid);
+    }
+
+    function cardClick(e, i) {
+        const f = filtered[i];
+        if (!f) return;
+        if (e.shiftKey) {
+            if (selected.has(f.id)) selected.delete(f.id); else selected.add(f.id);
+        } else {
+            if (selected.has(f.id) && selected.size === 1) {
+                selected.clear();
+            } else {
+                selected.clear();
+                selected.add(f.id);
+            }
+        }
+        updateSelBar();
+        renderGrid();
+        renderList();
+    }
+
+    function clearSel(update = true) {
+        selected.clear();
+        if (update) { updateSelBar(); renderGrid(); renderList(); }
+    }
+
+    function updateSelBar() {
+        const bar = document.getElementById('selBar');
+        const count = selected.size;
+        bar.classList.toggle('visible', count > 0);
+        document.getElementById('selCount').textContent = `${count} item${count !== 1 ? 's' : ''} selected`;
+    }
+
+    function downloadSelected() {
+        selected.forEach(id => singleDl(id));
+    }
+
+    function singleDl(id) {
+        const a = document.createElement('a');
+        a.href = fileUrl(id, true);
+        a.download = '';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+    }
+
+    function openPreview(id) {
+        const f = allFiles.find(item => item.id === id);
+        if (!f) return;
+        const g = mimeGroup(f.mimeType);
+        const titleEl = document.getElementById('ovTitle');
+        const bodyEl  = document.getElementById('ovBody');
+        const dlBtn   = document.getElementById('ovDl');
+        const overlay = document.getElementById('overlay');
+
+        if (titleEl) titleEl.textContent = f.name;
+        if (dlBtn) dlBtn.onclick = () => singleDl(f.id);
+
+        if (bodyEl) {
+            if (g === 'image') {
+                bodyEl.innerHTML = `<img src="${previewUrl(f.id)}" alt="${esc(f.name)}" style="max-width:100%; max-height:70vh; object-fit:contain; cursor:zoom-in;" onclick="this.style.transform = this.style.transform === 'scale(1.5)' ? 'scale(1)' : 'scale(1.5)'; this.style.transition = 'transform 200ms ease';">`;
+            } else if (g === 'video') {
+                bodyEl.innerHTML = `<video controls autoplay preload="metadata" src="${fileUrl(f.id, false)}" style="width:100%; max-height:70vh; background:#000;"></video>`;
+            } else if (g === 'audio') {
+                bodyEl.innerHTML = `<div style="padding:40px; text-align:center;"><audio controls autoplay src="${fileUrl(f.id, false)}" style="width:100%; max-width:450px;"></audio></div>`;
+            } else if (g === 'pdf') {
+                bodyEl.innerHTML = `<iframe src="${fileUrl(f.id, false)}"></iframe>`;
+            } else {
+                bodyEl.innerHTML = `<div class="state-container"><div style="font-family: Georgia, serif; font-size: 18px; font-weight: 600; margin-bottom: 6px;">Preview not available</div><div style="font-size: 13px; color: var(--on-surface-variant);">Use Download to view this file type.</div></div>`;
+            }
+        }
+        if (overlay) overlay.classList.add('visible');
+    }
+
+    function ovClose(e) {
+        const bodyEl = document.getElementById('ovBody');
+        if (bodyEl) {
+            const video = bodyEl.querySelector('video');
+            if (video) { video.pause(); video.src = ''; }
+            const audio = bodyEl.querySelector('audio');
+            if (audio) { audio.pause(); audio.src = ''; }
+        }
+        const overlay = document.getElementById('overlay');
+        if (overlay) overlay.classList.remove('visible');
+    }
+
+    function mimeGroup(m) {
+        if (!m) return 'other';
+        if (m.startsWith('image/'))  return 'image';
+        if (m.startsWith('video/'))  return 'video';
+        if (m.startsWith('audio/'))  return 'audio';
+        if (m === 'application/pdf') return 'pdf';
+        if (m.includes('zip') || m.includes('archive')) return 'zip';
+        return 'other';
+    }
+
+    const groupColor = { image:'var(--primary)', video:'var(--tertiary)', audio:'var(--secondary)', pdf:'var(--error)', zip:'var(--outline)', other:'var(--outline)' };
+
+    function mimeIconSvg(mime, size = 20) {
+        const g = mimeGroup(mime); const col = groupColor[g] || groupColor.other; const s = size;
+        const icons = {
+            image: `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${col}" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>`,
+            video: `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${col}" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>`,
+            audio: `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${col}" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`,
+            pdf:   `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${col}" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>`,
+            zip:   `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${col}" stroke-width="2"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/><line x1="12" y1="11" x2="12" y2="17"/><polyline points="9 14 12 17 15 14"/></svg>`,
+            other: `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${col}" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>`
+        };
+        return icons[g] || icons.other;
+    }
+
+    function checkSvg(size = 10) { return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><polyline points="20 6 9 17 4 12"/></svg>`; }
+
+    function fmtSize(b) {
+        if (b < 1024) return `${b} B`;
+        if (b < 1048576) return `${(b/1024).toFixed(1)} KB`;
+        if (b < 1073741824) return `${(b/1048576).toFixed(1)} MB`;
+        return `${(b/1073741824).toFixed(2)} GB`;
+    }
+
+    function fmtDate(ts) {
+        if (!ts) return '—';
+        return new Date(ts).toLocaleDateString(undefined, { year:'numeric', month:'short', day:'numeric' });
+    }
+
+    function esc(s) {
+        return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    init();
+</script>
+</body>
+</html>

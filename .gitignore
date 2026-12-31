@@ -1,0 +1,59 @@
+# ─── Core Build Artifacts & Compiler Pipelines ────────────────
+**/build/
+build/
+bin/
+gen/
+
+# Blocks internal local Kotlin build script tracker folders
+.kotlin/
+**/.kotlin/
+.gradle/
+
+# ─── IDE Configurations & Metadata Tracks ─────────────────────
+*.iml
+.idea/
+!.idea/codeStyles/
+!.idea/scopes/
+!/gradle.xml
+
+# Explicit blocks for transient Android Studio UI cache tracking
+.idea/workspace.xml
+.idea/tasks.xml
+.idea/caches/
+.idea/libraries/
+.idea/navEditor.xml
+.idea/assetWizardSettings.xml
+.idea/inspectionProfiles/
+
+# ─── Environment Secrets Isolation (CRITICAL) ─────────────────
+# Keeps your custom NVD API key hidden locally on your computer
+local.properties
+
+# ─── System & OS Noise Filters ────────────────────────────────
+.DS_Store
+Thumbs.db
+*.bak
+*.log
+
+# ─── Device Logs & Native Compilations ────────────────────────
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.ap_
+# Build Release Artifacts Isolation
+app/release/
+release/
+
+# Signing keys and release bundles (NEVER commit)
+*.jks
+*.keystore
+keystore.properties
+*.aab
+# Local backups and audit artifacts
+.git-old-backup/
+.artifacts/
+desktop.ini
+local.properties
+
+local.properties

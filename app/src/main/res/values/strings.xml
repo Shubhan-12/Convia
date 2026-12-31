@@ -1,0 +1,85 @@
+<resources>
+    <string name="app_name">CONVIA</string>
+
+    <string name="notification_channel_name">File Transfers</string>
+    <string name="notification_channel_description">Maintains the connection while transferring files.</string>
+
+    <string name="notification_title">CONVIA</string>
+    <string name="notification_content">File sharing server is active</string>
+    <string name="notification_action_stop">Stop Server</string>
+
+    <string name="error_portal_unavailable">Portal Unavailable</string>
+
+    <string name="files_header_title">Selected Files</string>
+    <string name="action_add_files">Add Files</string>
+    <string name="files_count_singular">1 file selected</string>
+    <string name="files_count_plural">%1$d files selected</string>
+    <string name="badge_live">Live</string>
+    <string name="server_running_hint">Stop server to manage files</string>
+
+    <string name="empty_title">No files selected</string>
+    <string name="empty_description">Select files to share instantly over your\nlocal network with secure, high-speed streaming.</string>
+    <string name="action_select_files">Select Files</string>
+
+    <string name="error_unsupported_type">Cannot process this file type</string>
+
+    <string name="configure_header_title">CONVIA</string>
+
+    <string name="banner_server_running">Server is active — stop sharing to change network configuration</string>
+
+    <string name="table_header_network">Network Interface</string>
+    <string name="table_header_ip">IP Address</string>
+    <string name="table_header_use">Select</string>
+
+    <string name="network_label_hotspot">Wi-Fi Hotspot</string>
+    <string name="network_label_wifi">Local Wi-Fi</string>
+    <string name="network_label_other">Other Network</string>
+    <string name="network_unreachable">Unreachable</string>
+
+    <string name="parameter_port">Listening Port</string>
+    <string name="parameter_share_link">Secure Share Link</string>
+    <string name="action_copy">Copy Link</string>
+    <string name="action_qr_code">Show QR Code</string>
+
+    <string name="action_start_server">Start Sharing</string>
+    <string name="action_stop_server">Stop Sharing</string>
+
+    <string name="status_running">Broadcasting on port %1$d</string>
+    <string name="status_stopped">Ready to share</string>
+
+    <string name="dialog_title">Scan QR Code</string>
+    <string name="action_close">Close</string>
+
+    <string name="nav_tab_configure">Dashboard</string>
+    <string name="nav_tab_files">Files</string>
+
+    <string name="menu_copy_link">Copy direct link</string>
+    <string name="menu_open_with">Open with…</string>
+    <string name="menu_remove">Remove</string>
+    <string name="cd_file_options">File options</string>
+    <string name="cd_remove_file">Remove file</string>
+    <string name="toast_link_copied">Link copied to clipboard</string>
+    <string name="toast_start_server_first">Start sharing first to copy the link</string>
+    <string name="chooser_open_with">Open file with…</string>
+
+    <string name="notification_alert_channel_name">Sharing alerts</string>
+    <string name="notification_alert_channel_description">Tells you when sharing is paused and needs your attention.</string>
+    <string name="notification_paused_title">Sharing paused</string>
+    <string name="notification_paused_text">Android limits long background transfers to about 6 hours. Tap to resume with the same link.</string>
+    <string name="banner_paused_by_limit">Sharing was paused by Android\'s background limit.</string>
+    <string name="action_resume">Resume</string>
+
+    <string name="toast_resume_new_link">The network changed, so the link is different now</string>
+
+    <string name="action_clear_all">Clear all</string>
+    <string name="dialog_clear_title">Clear all selected files?</string>
+    <string name="dialog_clear_message">This only removes files from CONVIA\'s staging list. Your actual device files remain untouched.</string>
+    <string name="action_clear_all_confirm">Clear All</string>
+    <string name="action_cancel">Cancel</string>
+
+    <string name="toast_no_network">Connect to Wi-Fi or enable your hotspot first</string>
+    <string name="toast_files_skipped">%1$d file(s) skipped: size could not be read</string>
+    <string name="cd_qr_code">QR code for the share link</string>
+    <string name="notification_network_lost_title">Sharing stopped</string>
+    <string name="notification_network_lost_text">The network connection changed, so CONVIA stopped sharing.</string>
+</resources>
