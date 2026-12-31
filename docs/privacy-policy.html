@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Privacy Policy for CONVIA, an Android app for local-network file and text sharing.">
+  <title>CONVIA Privacy Policy</title>
+  <style>
+    :root { color-scheme: light; }
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 850px;
+      margin: 40px auto;
+      padding: 0 20px;
+      line-height: 1.7;
+      color: #252525;
+      background: #fafafa;
+    }
+    h1, h2 { color: #202b48; }
+    h1 { margin-bottom: 5px; }
+    .date { color: #666; margin-bottom: 30px; }
+    section { margin: 28px 0; }
+    a { color: #3157a4; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>CONVIA Privacy Policy</h1>
+    <p class="date">Last updated: January 1, 2027</p>
+
+    <p>
+      CONVIA is an Android application that allows users to share selected files
+      and text between an Android device and a web browser over a local network.
+    </p>
+
+    <section>
+      <h2>1. Information We Process</h2>
+      <p>
+        CONVIA does not require an account. The app processes information that
+        you choose to use during a sharing session:
+      </p>
+      <ul>
+        <li>
+          <strong>Files:</strong> Files selected through the Android system file
+          picker are read from their original locations and served to the
+          receiving browser over your local network.
+        </li>
+        <li>
+          <strong>Text:</strong> Text that you type, paste or send through
+          Quick Share is temporarily held in memory during the active session.
+        </li>
+        <li>
+          <strong>Clipboard:</strong> The Android clipboard is accessed when you
+          explicitly use the Paste action. Text can be copied to your clipboard
+          when you choose Copy.
+        </li>
+        <li>
+          <strong>Session information:</strong> CONVIA generates a session
+          identifier, PIN and authentication token. It also processes local
+          network connection information, including the connecting device's IP
+          address for PIN-attempt rate limiting.
+        </li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>2. How Information Is Used</h2>
+      <p>
+        Information is used to establish sharing sessions, verify browser
+        access, display selected files, transfer files and exchange text
+        between connected devices.
+      </p>
+      <p>
+        CONVIA does not upload your files or shared text to a developer-operated
+        cloud server. Transfers take place directly between devices on your
+        local network.
+      </p>
+    </section>
+
+    <section>
+      <h2>3. Local Storage</h2>
+      <p>
+        Some application information is stored locally on your Android device:
+      </p>
+      <ul>
+        <li>
+          App preferences, such as theme, onboarding status and preferred
+          session duration.
+        </li>
+        <li>
+          Temporary paused-session information needed to resume sharing.
+        </li>
+        <li>
+          Generated file thumbnail previews, stored in the app's cache with a
+          maximum disk-cache allowance of approximately 50 MB.
+        </li>
+      </ul>
+      <p>
+        Quick Share messages are held in memory during the active session and
+        are cleared when the server stops or a new session starts. Thumbnail
+        cache files can be removed by clearing the app cache or uninstalling
+        the app.
+      </p>
+    </section>
+
+    <section>
+      <h2>4. Local Network Transfers and Security</h2>
+      <p>
+        CONVIA starts a local web server on your Android device. A receiving
+        device can connect using the session link and PIN displayed by the app.
+      </p>
+      <p>
+        Transfers currently use HTTP and are not encrypted in transit. A person
+        with access to the network may be able to observe or intercept network
+        traffic. Use trusted Wi-Fi networks or your own hotspot and stop
+        sharing when finished.
+      </p>
+      <p>
+        Anyone who obtains the session link and valid access credentials may
+        be able to access the shared content while the session remains active.
+      </p>
+    </section>
+
+    <section>
+      <h2>5. Data Sharing and Third Parties</h2>
+      <p>
+        Files and text are made available to the receiving device only as part
+        of a sharing action initiated by the user. CONVIA does not sell
+        personal information or transmit it to the developer.
+      </p>
+      <p>
+        The current app implementation does not include advertising, analytics
+        or crash-reporting SDKs.
+      </p>
+    </section>
+
+    <section>
+      <h2>6. Permissions</h2>
+      <ul>
+        <li>
+          <strong>Internet:</strong> Runs the local web server and accepts
+          connections from other devices.
+        </li>
+        <li>
+          <strong>Foreground service:</strong> Keeps the sharing server active
+          while a session is running.
+        </li>
+        <li>
+          <strong>Notifications:</strong> Displays the active sharing status
+          and relevant alerts.
+        </li>
+        <li>
+          <strong>Wake lock:</strong> Helps keep the device available during
+          transfers.
+        </li>
+      </ul>
+      <p>
+        Files are selected through Android's system file picker. CONVIA does
+        not request broad storage access, contacts, location, camera or
+        microphone permissions.
+      </p>
+    </section>
+
+    <section>
+      <h2>7. Children's Privacy</h2>
+      <p>
+        CONVIA is not specifically designed for children and does not knowingly
+        collect personal information from children.
+      </p>
+    </section>
+
+    <section>
+      <h2>8. Data Retention and Deletion</h2>
+      <p>
+        Sharing data is temporary. Stop the sharing server to end the session
+        and clear its temporary session data. You can also clear the application
+        cache or uninstall CONVIA to remove locally stored application data.
+      </p>
+      <p>
+        Files received by another device are under the control of that receiving
+        device and are not deleted remotely when a CONVIA session ends.
+      </p>
+    </section>
+
+    <section>
+      <h2>9. Changes to This Policy</h2>
+      <p>
+        This policy may be updated when application features or data practices
+        change. Updated versions will be published at this same URL.
+      </p>
+    </section>
+
+    <section>
+      <h2>10. Contact</h2>
+      <p>
+        For privacy questions or concerns, contact:
+        <a href="mailto:shubhan@yahoo.com">shubhan@yahoo.com</a>
+      </p>
+      <p>
+        GitHub:
+        <a href="https://github.com/Shubhan-12/Convia">CONVIA Repository</a>
+      </p>
+    </section>
+  </main>
+</body>
+</html>
